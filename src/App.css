@@ -213,13 +213,13 @@
 .world-course-tags { display: flex; flex-wrap: wrap; gap: 7px; margin: 18px 0 20px; }
 .world-course-tags span { padding: 7px 9px; border: 1px solid #d7e1d7; border-radius: 999px; color: #426257; background: #fffdf7; font-size: 9px; font-weight: 750; }
 .world-pathways { position: relative; z-index: 1; padding-top: 64px; padding-bottom: 80px; }
-.world-heading { max-width: 540px; margin-bottom: 25px; padding: 20px 23px; border: 1px solid #fff; border-radius: 17px; background: #fbf8f0e9; box-shadow: 0 10px 30px #284b5a10; backdrop-filter: blur(9px); }
+.world-heading { max-width: 540px; margin-bottom: 25px; padding: 20px 23px; border: 1px solid #ffffffbd; border-radius: 17px; background: #fbf8f0b8; backdrop-filter: blur(6px); }
 .world-heading h2 { font-size: clamp(29px, 3.8vw, 44px); }
 .world-heading > p:last-child { margin: 11px 0 0; color: #526a76; font-size: 12px; line-height: 1.55; }
-.immersive-page .pathway-card { border-color: color-mix(in srgb, var(--card-accent) 26%, white); background: var(--card-bg); transform: perspective(1050px) rotateX(2deg) translateY(-2px); transform-style: preserve-3d; transition: transform 450ms cubic-bezier(.2,.8,.2,1), border-color 240ms ease; }
+.immersive-page .pathway-card { border-color: color-mix(in srgb, var(--card-accent) 26%, white); background: color-mix(in srgb, var(--card-bg) 82%, transparent); backdrop-filter: blur(5px); transform: perspective(1050px) rotateX(2deg) translateY(-2px); transform-style: preserve-3d; transition: transform 450ms cubic-bezier(.2,.8,.2,1), border-color 240ms ease; }
 .immersive-page .pathway-card:hover, .immersive-page .pathway-card:focus-visible { border-color: color-mix(in srgb, var(--card-accent) 58%, white); transform: perspective(1050px) rotateX(4deg) rotateY(-3deg) translateY(-11px) translateZ(9px); }
 .immersive-page .catalog-ribbon { border-color: #fff; background: #fbf8f0e8; box-shadow: 0 8px 28px #304d5710; }
-.immersive-page .partners-section { position: relative; z-index: 1; border-radius: 20px 20px 0 0; background: #fbf8f0eb; backdrop-filter: blur(10px); }
+.immersive-page .partners-section { position: relative; z-index: 1; }
 .immersive-page .partner-list li { background: #fffdf8; }
 .immersive-page ~ .site-footer, .app-shell--immersive .site-footer { position: relative; z-index: 1; }
 .app-shell--immersive .site-footer { background: #fbf8f0f0; }
