@@ -213,6 +213,8 @@
 .world-chapter-copy > p:not(.eyebrow) { margin: 0; color: #4d6471; font-size: 13px; line-height: 1.7; }
 .world-course-tags { display: flex; flex-wrap: wrap; gap: 7px; margin: 18px 0 20px; }
 .world-course-tags span { padding: 7px 9px; border: 1px solid #d7e1d7; border-radius: 999px; color: #426257; background: #fffdf7; font-size: 9px; font-weight: 750; }
+.world-showcase { position: relative; z-index: 1; min-height: 100svh; }
+.world-pathways-section { position: relative; z-index: 1; background: #fbf8f0f5; backdrop-filter: blur(10px); }
 .world-pathways { position: relative; z-index: 1; padding-top: 64px; padding-bottom: 80px; }
 .world-heading { max-width: 540px; margin-bottom: 25px; padding: 20px 23px; border: 1px solid #ffffffbd; border-radius: 17px; background: #fbf8f0b8; backdrop-filter: blur(6px); }
 .world-heading h2 { font-size: clamp(29px, 3.8vw, 44px); }

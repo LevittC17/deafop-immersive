@@ -240,9 +240,12 @@ function ImmersiveLanding({
         <div className="world-chapter-copy"><p className="eyebrow">03 · VOCATIONAL &amp; EMERGING SKILLS</p><h2>Build with technology, side by side.</h2><p>At the learning bench, learners explore digital tools, solve practical problems, and share what they discover.</p><div className="world-course-tags"><span>Digital tools</span><span>Hands-on learning</span><span>Future skills</span></div><button className="button button-world" type="button" onClick={() => onSelectPathway(pathways[1])}>Explore vocational skills <span aria-hidden="true">↗</span></button></div>
       </section>
       </div>
-      <section className="world-pathways page-container" id="world-pathways">
-        <div className="world-heading"><p className="eyebrow">THREE DIRECTIONS · ONE LEARNING WORLD</p><h2>Choose your next move.</h2><p>Each place opens onto a different way to build skills. Pick the one you want to explore first.</p></div>
-        <PathwayCards onSelect={onSelectPathway} />
+      <section className="world-showcase" id="world-showcase" aria-label="Learners sharing their finished work" />
+      <section className="world-pathways-section">
+        <div className="world-pathways page-container" id="world-pathways">
+          <div className="world-heading"><p className="eyebrow">THREE DIRECTIONS · ONE LEARNING WORLD</p><h2>Choose your next move.</h2><p>Each place opens onto a different way to build skills. Pick the one you want to explore first.</p></div>
+          <PathwayCards onSelect={onSelectPathway} />
+        </div>
       </section>
       <PartnerRecognition />
       <SiteFooter />

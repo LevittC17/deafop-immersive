@@ -11,7 +11,7 @@ const sceneStops = [
   { poster: '/assets/world/sports-practice.webp', video: '/assets/videos/immersive/02-sports.mp4', selector: '#sports-course', z: -18 },
   { poster: '/assets/world/pastry-enterprise.webp', video: '/assets/videos/immersive/03-pastry.mp4', selector: '#pastry-course', z: -40 },
   { poster: '/assets/world/technology-learning.webp', video: '/assets/videos/immersive/04-technology.mp4', selector: '#technology-course', z: -62 },
-  { poster: '/assets/world/campus-connection-poster.webp', video: '/assets/videos/immersive/05-showcase.mp4', selector: '#world-pathways', z: -84 },
+  { poster: '/assets/world/campus-connection-poster.webp', video: '/assets/videos/immersive/05-showcase.mp4', selector: '#world-showcase', z: -84 },
 ]
 
 type SceneStop = (typeof sceneStops)[number]
@@ -112,12 +112,12 @@ export default function ImmersiveWorld() {
     }
 
     const journey = document.querySelector('.world-journey')
-    const pathways = document.querySelector('#world-pathways')
-    const cameraJourney = journey && pathways ? gsap.timeline({
+    const showcase = document.querySelector('#world-showcase')
+    const cameraJourney = journey && showcase ? gsap.timeline({
       scrollTrigger: {
         trigger: journey,
         start: 'top top',
-        endTrigger: pathways,
+        endTrigger: showcase,
         end: 'top top',
         scrub: 0.65,
         invalidateOnRefresh: true,
