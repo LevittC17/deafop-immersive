@@ -106,29 +106,42 @@ export default function ImmersiveWorld() {
       console.error('Unable to load immersive learning scene posters', error)
     })
 
-    let frame = 0
     const render = () => {
       camera.lookAt(camera.position.x * 0.14, camera.position.y * 0.14, camera.position.z - 15)
       renderer.render(scene, camera)
-      frame = window.requestAnimationFrame(render)
     }
-    frame = window.requestAnimationFrame(render)
 
-    const cameraMoves = [
-      { selector: '#sports-course', x: 2.1, z: -3 },
-      { selector: '#pastry-course', x: -2.1, z: -25 },
-      { selector: '#technology-course', x: 2.1, z: -47 },
-      { selector: '#world-pathways', x: 0, z: -69 },
-    ].flatMap(({ selector, x, z }) => {
-      const chapter = document.querySelector(selector)
-      return chapter ? [gsap.to(camera.position, {
-        x,
-        y: 0,
-        z,
-        ease: 'none',
-        overwrite: 'auto',
-        scrollTrigger: { trigger: chapter, start: 'top 72%', end: 'top 30%', scrub: 1 },
-      })] : []
+    const journey = document.querySelector('.world-journey')
+    const pathways = document.querySelector('#world-pathways')
+    const cameraJourney = journey && pathways ? gsap.timeline({
+      scrollTrigger: {
+        trigger: journey,
+        start: 'top top',
+        endTrigger: pathways,
+        end: 'top top',
+        scrub: 0.65,
+        invalidateOnRefresh: true,
+      },
+    })
+      .to(camera.position, { x: 2.1, y: 0, z: -3, duration: 1, ease: 'none' })
+      .to(camera.position, { x: -2.1, y: 0, z: -25, duration: 1, ease: 'none' })
+      .to(camera.position, { x: 2.1, y: 0, z: -47, duration: 1, ease: 'none' })
+      .to(camera.position, { x: 0, y: 0, z: -69, duration: 1, ease: 'none' }) : null
+
+    const chapterReveals = [...document.querySelectorAll<HTMLElement>('.world-chapter-copy')].flatMap((copy, index) => {
+      const chapter = copy.closest('.world-chapter')
+      if (!chapter) return []
+      const entranceX = index === 1 ? -28 : 28
+      return [gsap.fromTo(copy,
+        { autoAlpha: 0, x: entranceX, y: 22 },
+        {
+          autoAlpha: 1,
+          x: 0,
+          y: 0,
+          ease: 'power2.out',
+          scrollTrigger: { trigger: chapter, start: 'top 78%', end: 'top 47%', scrub: 0.45 },
+        },
+      )]
     })
 
     const visibleSections = new Map<Element, { index: number; ratio: number }>()
@@ -165,17 +178,20 @@ export default function ImmersiveWorld() {
       })
       const nextScene = [...visibleSections.values()].sort((a, b) => b.ratio - a.ratio)[0]?.index ?? -1
       activateScene(nextScene)
-    }, { rootMargin: '-12% 0px -12% 0px', threshold: [0.15, 0.3, 0.5, 0.7] })
+    }, { rootMargin: '10% 0px 10% 0px', threshold: [0.15, 0.3, 0.5, 0.7] })
 
     sceneStops.forEach(({ selector }) => {
       const section = document.querySelector(selector)
       if (section) observer.observe(section)
     })
 
-    const raf = (time: number) => lenis.raf(time * 1000)
-    const lenis = new Lenis({ autoRaf: false, smoothWheel: true, syncTouch: true, lerp: 0.1 })
+    const lenis = new Lenis({ autoRaf: false, smoothWheel: true, syncTouch: true, lerp: 0.085 })
     lenis.on('scroll', ScrollTrigger.update)
-    gsap.ticker.add(raf)
+    const tick = (time: number) => {
+      lenis.raf(time * 1000)
+      render()
+    }
+    gsap.ticker.add(tick)
     gsap.ticker.lagSmoothing(0)
 
     window.addEventListener('resize', resize)
@@ -185,15 +201,16 @@ export default function ImmersiveWorld() {
       active = false
       observer.disconnect()
       activeVideoRef.current = null
-      window.cancelAnimationFrame(frame)
       window.removeEventListener('resize', resize)
-      cameraMoves.forEach((move) => {
-        move.scrollTrigger?.kill()
-        move.kill()
+      cameraJourney?.scrollTrigger?.kill()
+      cameraJourney?.kill()
+      chapterReveals.forEach((reveal) => {
+        reveal.scrollTrigger?.kill()
+        reveal.kill()
       })
       lenis.off('scroll', ScrollTrigger.update)
       lenis.destroy()
-      gsap.ticker.remove(raf)
+      gsap.ticker.remove(tick)
       media.forEach(({ video, videoTexture }) => {
         video.pause()
         video.removeAttribute('src')
