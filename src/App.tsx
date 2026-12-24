@@ -67,8 +67,6 @@ function SiteHeader({
               <a href="https://shule.deafopkenya.org/cse-learning-media/" onClick={() => { setLearningMenuOpen(false); setMenuOpen(false) }}>CSE Learning Media</a>
             </div>
           </div>
-          <a href="#sports-course" onClick={() => setMenuOpen(false)}>How it works</a>
-          <a href="#partners" onClick={() => setMenuOpen(false)}>Partners</a>
         </nav>
         <div className="header-right">
           <button className="button button-small" type="button" onClick={() => onAuth('signup')}>Start learning</button>
