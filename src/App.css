@@ -186,9 +186,10 @@
 /* Immersive version uses a separate light palette and keeps controls on HTML layers. */
 .immersive-page { position: relative; min-height: 100vh; color: #19374a; background: transparent; }
 .app-shell--immersive .site-header { border-bottom-color: transparent; background: transparent; backdrop-filter: none; }
-.app-shell--immersive .main-nav > a, .app-shell--immersive .nav-dropdown-trigger { color: #173b4a; text-shadow: 0 1px 10px #fff; }
+.app-shell--immersive .main-nav > a, .app-shell--immersive .nav-dropdown-trigger { padding: 9px 13px; border: 1px solid #fff; border-radius: 999px; color: #173b4a; background: #fbf8f0df; font-size: 14px; font-weight: 700; text-shadow: none; }
 .app-shell--immersive .main-nav > a:hover, .app-shell--immersive .nav-dropdown-trigger:hover { color: #145e58; }
 .app-shell--immersive .main-nav .nav-persistent { color: #145e58; }
+.app-shell--immersive .main-nav > a:hover, .app-shell--immersive .nav-dropdown-trigger:hover { border-color: #d7ece7; background: #fff; }
 .app-shell--immersive .menu-button { border-color: #fff9; background: #fff9; backdrop-filter: blur(8px); }
 .world-scene { position: fixed; z-index: 0; inset: 0; overflow: hidden; pointer-events: none; background: #dceff4; }
 .world-scene canvas { display: block; width: 100%; height: 100%; }
