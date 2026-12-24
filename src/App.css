@@ -204,7 +204,8 @@
 .world-caption-mark { color: #ba7c34; font-size: 16px; }
 .world-chapter { position: relative; z-index: 1; display: flex; align-items: center; min-height: 100svh; padding-top: 80px; padding-bottom: 80px; }
 .world-chapter--sports .world-chapter-copy, .world-chapter--tech .world-chapter-copy { margin-left: auto; }
-.world-chapter-copy { width: min(440px, 45%); padding: 27px 29px 28px; border: 1px solid #fff; border-radius: 22px; background: #fbf8f0e8; backdrop-filter: blur(12px); }
+.world-chapter-copy { width: min(440px, 45%); padding: 27px 29px 28px; }
+.world-chapter-copy .eyebrow, .world-chapter-copy h2, .world-chapter-copy > p:not(.eyebrow) { text-shadow: 0 1px 13px #fff, 0 0 30px #fff9; }
 .world-chapter-copy h2 { margin: 13px 0 11px; font-family: 'Manrope', 'DM Sans', system-ui, sans-serif; font-size: clamp(33px, 4vw, 49px); font-weight: 800; letter-spacing: -.065em; line-height: 1.02; }
 .world-chapter-copy > p:not(.eyebrow) { margin: 0; color: #4d6471; font-size: 13px; line-height: 1.7; }
 .world-course-tags { display: flex; flex-wrap: wrap; gap: 7px; margin: 18px 0 20px; }
@@ -314,7 +315,7 @@
   .world-chapter { width: calc(100% - 34px); min-height: 92svh; align-items: center; }
   .world-chapter--sports .world-chapter-copy, .world-chapter--tech .world-chapter-copy { margin-left: auto; }
   .world-chapter--pastry .world-chapter-copy { margin-right: auto; }
-  .world-chapter-copy { width: min(360px, 88%); padding: 21px 19px; }
+  .world-chapter-copy { width: min(360px, 88%); padding: 21px 0; }
   .world-chapter-copy h2 { font-size: clamp(30px, 8vw, 39px); }
   .world-chapter-copy > p:not(.eyebrow) { font-size: 12px; }
   .world-pathways { padding-top: 38px; padding-bottom: 56px; }
