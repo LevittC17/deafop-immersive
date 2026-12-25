@@ -6,12 +6,11 @@
 - Use entertainment as the invitation; keep learner choice, clear next steps, and course information easy to find.
 - Present Deaf and hearing learners as equal participants. Avoid pity, rescue, or deficit framing.
 
-## Light themes
+## Light themes and cinema contrast
 
-- This standalone immersive LMS uses light mode.
-- Use warm ivory surfaces, teal/leaf accents, amber highlights, and dark text.
-- 
-- Keep contrast strong on photos and video with a light surface or readable overlay behind text.
+- This standalone immersive LMS pairs a golden-hour cinema stage with warm light-mode editorial sections (Pathways, Partners, Footer, and Dialogs).
+- Use warm alabaster (`#FAF6EE`) and pure ivory (`#FFFDF9`) surfaces with deep forest slate ink (`#162621`), savannah teal CTAs (`#1F6E65`), and sunlit ochre highlights (`#E4A24B`).
+- Keep contrast strong over photography and video using directional warm-charcoal scrims (`#141A16`) behind warm ivory text (`#FAF6EE`), and transition into solid light surfaces via a smooth gradient curtain bridge.
 
 ## Navigation and hierarchy
 

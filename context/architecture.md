@@ -43,9 +43,9 @@ Whether the public DEAFOP website shares this Vite app or remains a separate dep
 
 ## Immersive experience
 
-Keep the Three.js scene independent from core HTML UI. Use Three.js to place photoreal campus, sports, pastry/enterprise, and technology scenes as camera-traversed 3D planes. Use GSAP ScrollTrigger to coordinate camera movement with the alternating HTML story panels, and Lenis for smooth scrolling. A Flow clip is optional. Pathway selection and course details remain semantic HTML and keyboard-operable.
+Keep the cinema stage independent from core HTML UI. Use a single fixed full-bleed 2D `<canvas>` scrubbing pre-extracted WebP frame sequences (from `public/assets/frames/`) to play photoreal arrival, sports, pastry/enterprise, technology, and showcase chapters smoothly at 60fps in both scroll directions. Use GSAP ScrollTrigger to coordinate chapter progress, directional scrims, and intentional scene transitions (including the circular ball-to-lens iris wipe from Sports into Pastry) with the alternating HTML story panels, and Lenis for smooth scrolling. Pathway selection, course search, and course details remain semantic HTML and keyboard-operable.
 
-Provide a poster/static composition when WebGL, video, or motion is disabled. Respect `prefers-reduced-motion`; Lenis is a candidate for gentle scroll smoothing, not scroll locking or forced animation.
+Provide a static poster fallback when `prefers-reduced-motion` is enabled or while frames load. Respect `prefers-reduced-motion` by disabling Lenis smooth scrolling and frame scrubbing without removing any pathway or course content.
 
 ## Deployment boundary
 

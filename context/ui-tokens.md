@@ -15,9 +15,9 @@ These are starting tokens for the two light-mode LMS directions. Treat screensho
 | `radius-control` | `0.625rem` | Inputs and compact actions |
 | `radius-card` | `1rem` | Cards and media surfaces |
 | `radius-feature` | `1.5rem` | Hero panels and dialogs |
-| `focus-ring` | `3px solid #145E9B` | Visible keyboard focus; offset `3px` |
-| `body-font` | `Manrope, system-ui, sans-serif` | Body and UI |
-| `display-font` | `Manrope, system-ui, sans-serif` | Headings |
+| `focus-ring` | `3px solid #1F6E65` | Visible keyboard focus; offset `3px` |
+| `body-font` | `'DM Sans', system-ui, sans-serif` | Body and UI |
+| `display-font` | `'Fraunces', Georgia, serif` | Editorial display headings |
 
 ## Version 1 — DEAFOP Learning Hub
 
@@ -35,18 +35,20 @@ These are starting tokens for the two light-mode LMS directions. Treat screensho
 | `hub-pathway-green` | `#EDF4E9` | Soft green pathway card |
 | `hub-pathway-gold` | `#FBF0DF` | Soft warm pathway card |
 
-## Version 2 — Living Learning World
+## Version 2 — Living Learning World (Golden-Hour Savannah & Warm Ivory)
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `world-ivory` | `#FBF8F0` | Page canvas |
-| `world-sky` | `#6EADD9` | Sky and selected states |
-| `world-teal` | `#267C78` | Interactive accents |
-| `world-leaf` | `#4F8B5A` | Pathway/nature accents |
-| `world-ink` | `#19374A` | Main text |
-| `world-muted` | `#526A76` | Supporting text |
-| `world-surface` | `#FFFFFF` | UI panels over the scene |
-| `world-sun` | `#D78D3B` | Small warm highlights |
+| `world-alabaster` | `#FAF6EE` | Lower light-mode page canvas |
+| `world-surface` | `#FFFDF9` | Light-mode cards, dialogs, and footer surfaces |
+| `world-border` | `#E2DCCE` | Warm sand dividers and card borders |
+| `world-ink` | `#162621` | Primary text on light surfaces |
+| `world-muted` | `#4E5F58` | Supporting text on light surfaces |
+| `world-teal` | `#1F6E65` | Primary interactive CTA accent (`#175850` hover) |
+| `world-ochre` | `#E4A24B` | Cinema eyebrows, progress bar, and warm highlights |
+| `world-scrim` | `#141A16` | Directional cinema scrims and frosted dark-stage header |
+| `world-cinema-ink` | `#FAF6EE` | Display headings over cinema scrims |
+| `world-cinema-body` | `#E8E2D5` | Body copy over cinema scrims |
 
 ## Motion and layout
 

@@ -2,246 +2,521 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import * as THREE from 'three'
 
 gsap.registerPlugin(ScrollTrigger)
 
-const sceneStops = [
-  { poster: '/assets/world/campus-arrival-poster.webp', video: '/assets/videos/immersive/01-arrival.mp4', selector: '.world-hero', z: 0 },
-  { poster: '/assets/world/sports-practice.webp', video: '/assets/videos/immersive/02-sports.mp4', selector: '#sports-course', z: -18 },
-  { poster: '/assets/world/pastry-enterprise.webp', video: '/assets/videos/immersive/03-pastry.mp4', selector: '#pastry-course', z: -40 },
-  { poster: '/assets/world/technology-learning.webp', video: '/assets/videos/immersive/04-technology.mp4', selector: '#technology-course', z: -62 },
-  { poster: '/assets/world/campus-connection-poster.webp', video: '/assets/videos/immersive/05-showcase.mp4', selector: '#world-showcase', z: -84 },
-]
+export type HeaderTheme = 'hero' | 'cinema' | 'light'
 
-type SceneStop = (typeof sceneStops)[number]
-type SceneMedia = {
-  stop: SceneStop
-  video: HTMLVideoElement
-  material: THREE.MeshBasicMaterial
-  videoTexture: THREE.VideoTexture | null
+type ScrimDirection = 'right' | 'left' | 'none'
+type TransitionStyle = 'crossfade' | 'ball-iris'
+
+type SceneConfig = {
+  id: string
+  number: string
+  label: string
+  selector: string
+  folder: string
+  frameCount: number
+  poster: string
+  scrim: ScrimDirection
+  mobileFocalX: number
+  transitionOut: TransitionStyle
 }
 
-export default function ImmersiveWorld() {
+const SCENES: SceneConfig[] = [
+  {
+    id: 'arrival',
+    number: '01',
+    label: 'Arrival',
+    selector: '#world-hero',
+    folder: '/assets/frames/scene-01',
+    frameCount: 72,
+    poster: '/assets/world/campus-arrival-poster.webp',
+    scrim: 'right',
+    mobileFocalX: 0.25,
+    transitionOut: 'crossfade',
+  },
+  {
+    id: 'sports',
+    number: '02',
+    label: 'Life skills',
+    selector: '#sports-course',
+    folder: '/assets/frames/scene-02',
+    frameCount: 84,
+    poster: '/assets/world/sports-practice.webp',
+    scrim: 'right',
+    mobileFocalX: 0.36,
+    transitionOut: 'ball-iris',
+  },
+  {
+    id: 'pastry',
+    number: '03',
+    label: 'Entrepreneurship',
+    selector: '#pastry-course',
+    folder: '/assets/frames/scene-03',
+    frameCount: 96,
+    poster: '/assets/world/pastry-enterprise.webp',
+    scrim: 'left',
+    mobileFocalX: 0.54,
+    transitionOut: 'crossfade',
+  },
+  {
+    id: 'technology',
+    number: '04',
+    label: 'Vocational',
+    selector: '#technology-course',
+    folder: '/assets/frames/scene-04',
+    frameCount: 72,
+    poster: '/assets/world/technology-learning.webp',
+    scrim: 'right',
+    mobileFocalX: 0.45,
+    transitionOut: 'crossfade',
+  },
+  {
+    id: 'showcase',
+    number: '05',
+    label: 'Community',
+    selector: '#world-showcase',
+    folder: '/assets/frames/scene-05',
+    frameCount: 72,
+    poster: '/assets/world/campus-connection-poster.webp',
+    scrim: 'none',
+    mobileFocalX: 0.44,
+    transitionOut: 'crossfade',
+  },
+]
+
+const TRANSITION_WINDOW = 0.18
+
+function frameUrl(folder: string, index: number) {
+  return `${folder}/frame-${String(index + 1).padStart(3, '0')}.webp`
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image()
+    img.decoding = 'async'
+    img.onload = () => resolve(img)
+    img.onerror = () => reject(new Error(`Failed to load ${src}`))
+    img.src = src
+  })
+}
+
+function drawCoverImage(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  canvasWidth: number,
+  canvasHeight: number,
+  mobileFocalX: number,
+  scaleBoost = 1,
+) {
+  const imgW = img.naturalWidth || img.width
+  const imgH = img.naturalHeight || img.height
+  if (!imgW || !imgH) return
+
+  const canvasAspect = canvasWidth / canvasHeight
+  const imgAspect = imgW / imgH
+
+  let drawW: number
+  let drawH: number
+  if (canvasAspect > imgAspect) {
+    drawW = canvasWidth * scaleBoost
+    drawH = (canvasWidth / imgAspect) * scaleBoost
+  } else {
+    drawH = canvasHeight * scaleBoost
+    drawW = canvasHeight * imgAspect * scaleBoost
+  }
+
+  const extraX = drawW - canvasWidth
+  const focalX = canvasAspect < 1.1 ? mobileFocalX : 0.5
+  const offsetX = -extraX * focalX
+  const offsetY = -(drawH - canvasHeight) * 0.5
+
+  ctx.drawImage(img, offsetX, offsetY, drawW, drawH)
+}
+
+function getBestFrame(
+  frames: (HTMLImageElement | null)[],
+  poster: HTMLImageElement | null,
+  index: number,
+): HTMLImageElement | null {
+  if (frames[index]) return frames[index]
+  for (let offset = 1; offset < 12; offset += 1) {
+    if (index - offset >= 0 && frames[index - offset]) return frames[index - offset]
+    if (index + offset < frames.length && frames[index + offset]) return frames[index + offset]
+  }
+  return poster
+}
+
+export default function ImmersiveWorld({
+  headerTheme,
+  onHeaderThemeChange,
+}: {
+  headerTheme: HeaderTheme
+  onHeaderThemeChange: (theme: HeaderTheme) => void
+}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
-  const activeVideoRef = useRef<HTMLVideoElement | null>(null)
-  const soundEnabledRef = useRef(false)
-  const [soundEnabled, setSoundEnabled] = useState(false)
+  const progressBarRef = useRef<HTMLDivElement | null>(null)
+  const railFillRef = useRef<HTMLDivElement | null>(null)
+  const lenisRef = useRef<Lenis | null>(null)
+  const [activeScene, setActiveScene] = useState(0)
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
+    const ctx = canvas.getContext('2d', { alpha: false })
+    if (!ctx) return
 
-    const scene = new THREE.Scene()
-    scene.background = new THREE.Color('#dceff4')
-    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 160)
-    camera.position.set(0, 0, 15)
-    camera.lookAt(0, 0, 0)
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: true, powerPreference: 'low-power' })
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7))
-    renderer.outputColorSpace = THREE.SRGBColorSpace
+    let active = true
+    let width = window.innerWidth
+    let height = window.innerHeight
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.75)
+
+    const posters: (HTMLImageElement | null)[] = SCENES.map(() => null)
+    const frameBank: (HTMLImageElement | null)[][] = SCENES.map((scene) =>
+      Array.from({ length: scene.frameCount }, () => null),
+    )
+
+    let targetTimeline = 0
+    let displayTimeline = 0
+    let lastDrawnTimeline = -1
+    let lastActiveScene = 0
+    let lastHeaderTheme: HeaderTheme = 'hero'
+    let needsRedraw = true
 
     const resize = () => {
       const bounds = canvas.getBoundingClientRect()
-      const width = Math.max(1, bounds.width)
-      const height = Math.max(1, bounds.height)
-      camera.aspect = width / height
-      camera.updateProjectionMatrix()
-      renderer.setSize(width, height, false)
-      renderer.render(scene, camera)
+      width = Math.max(1, Math.round(bounds.width))
+      height = Math.max(1, Math.round(bounds.height))
+      dpr = Math.min(window.devicePixelRatio || 1, 1.75)
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      needsRedraw = true
     }
     resize()
 
-    let active = true
-    const media: SceneMedia[] = []
-    const loader = new THREE.TextureLoader()
-    void Promise.all(sceneStops.map(({ poster }) => loader.loadAsync(poster))).then((posters) => {
-      if (!active) {
-        posters.forEach((texture) => texture.dispose())
-        return
+    const renderScene = (timelineValue: number) => {
+      const clamped = Math.max(0, Math.min(SCENES.length - 0.0001, timelineValue))
+      const sceneIndex = Math.min(SCENES.length - 1, Math.floor(clamped))
+      const localProgress = clamped - sceneIndex
+      const scene = SCENES[sceneIndex]
+      const frameIndex = Math.min(
+        scene.frameCount - 1,
+        Math.max(0, Math.floor(localProgress * (scene.frameCount - 1))),
+      )
+
+      const currentImg = prefersReducedMotion
+        ? posters[sceneIndex]
+        : getBestFrame(frameBank[sceneIndex], posters[sceneIndex], frameIndex)
+
+      ctx.fillStyle = '#141a16'
+      ctx.fillRect(0, 0, width, height)
+
+      // Gentle optical drift (max 3%) keeps cinema alive without losing sharpness
+      const subtleDrift = prefersReducedMotion ? 1 : 1 + localProgress * 0.03
+
+      if (currentImg) {
+        drawCoverImage(ctx, currentImg, width, height, scene.mobileFocalX, subtleDrift)
       }
 
-      posters.forEach((poster, index) => {
-        poster.colorSpace = THREE.SRGBColorSpace
-        poster.anisotropy = renderer.capabilities.getMaxAnisotropy()
+      // Intentional transition into the next scene during the final 18% of each chapter
+      const hasNext = sceneIndex < SCENES.length - 1
+      if (hasNext && !prefersReducedMotion && localProgress > 1 - TRANSITION_WINDOW) {
+        const rawT = (localProgress - (1 - TRANSITION_WINDOW)) / TRANSITION_WINDOW
+        const easedT = rawT * rawT * (3 - 2 * rawT)
+        const nextScene = SCENES[sceneIndex + 1]
+        const nextImg = getBestFrame(frameBank[sceneIndex + 1], posters[sceneIndex + 1], 0)
 
-        const stop = sceneStops[index]
-        const material = new THREE.MeshBasicMaterial({ map: poster, toneMapped: false })
-        const plate = new THREE.Mesh(new THREE.PlaneGeometry(21.2, 11.925), material)
-        plate.position.set(0, 0, stop.z)
-        plate.name = `photoreal-learning-scene-${index + 1}`
-        scene.add(plate)
+        if (nextImg) {
+          if (scene.transitionOut === 'ball-iris') {
+            // Circular iris expanding from the center of the soccer ball into pastry dough
+            const cx = width * (width / height < 1.1 ? 0.5 : 0.52)
+            const cy = height * 0.5
+            const maxRadius = Math.hypot(width, height) * 0.72
+            const radius = Math.max(1, easedT * maxRadius)
 
-        const video = document.createElement('video')
-        video.src = stop.video
-        video.crossOrigin = 'anonymous'
-        video.playsInline = true
-        video.muted = true
-        video.loop = true
-        video.preload = 'none'
-        video.setAttribute('aria-hidden', 'true')
-        const item: SceneMedia = { stop, video, material, videoTexture: null }
-        const showVideoFrame = () => {
-          if (!active || item.videoTexture || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return
-          const texture = new THREE.VideoTexture(video)
-          texture.colorSpace = THREE.SRGBColorSpace
-          texture.minFilter = THREE.LinearFilter
-          texture.magFilter = THREE.LinearFilter
-          item.videoTexture = texture
-          material.map = texture
-          material.needsUpdate = true
-          poster.dispose()
+            ctx.save()
+            ctx.beginPath()
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2)
+            ctx.clip()
+            drawCoverImage(ctx, nextImg, width, height, nextScene.mobileFocalX, 1.03 - easedT * 0.03)
+            ctx.restore()
+          } else {
+            ctx.save()
+            ctx.globalAlpha = easedT
+            drawCoverImage(ctx, nextImg, width, height, nextScene.mobileFocalX, 1.02 - easedT * 0.02)
+            ctx.restore()
+          }
         }
-        video.addEventListener('loadeddata', showVideoFrame)
-        media.push(item)
-      })
-      renderer.render(scene, camera)
-      // The viewport observer can fire before poster textures finish loading.
-      // Start whichever scene is already visible once its video element exists.
-      const visibleScene = [...visibleSections.values()].sort((a, b) => b.ratio - a.ratio)[0]?.index ?? -1
-      activeMediaIndex = -1
-      activateScene(visibleScene)
-    }).catch((error: unknown) => {
-      console.error('Unable to load immersive learning scene posters', error)
-    })
+      }
+    }
 
-    const render = () => {
-      camera.lookAt(camera.position.x * 0.14, camera.position.y * 0.14, camera.position.z - 15)
-      renderer.render(scene, camera)
+    // Load posters first so every chapter has an immediate crisp frame
+    void Promise.all(
+      SCENES.map((scene, index) =>
+        loadImage(scene.poster)
+          .then((img) => {
+            if (!active) return
+            posters[index] = img
+            needsRedraw = true
+          })
+          .catch(() => undefined),
+      ),
+    )
+
+    // Progressive frame preloader: scene 1 keyframes first, then remaining scenes in small batches
+    if (!prefersReducedMotion) {
+      const queue: { sceneIndex: number; frameIndex: number }[] = []
+      // Pass 1: Scene 1 every 4th frame for instant scrub responsiveness
+      for (let f = 0; f < SCENES[0].frameCount; f += 4) {
+        queue.push({ sceneIndex: 0, frameIndex: f })
+      }
+      // Pass 2: First frame of scenes 2-5 so transitions are always ready
+      for (let s = 1; s < SCENES.length; s += 1) {
+        queue.push({ sceneIndex: s, frameIndex: 0 })
+      }
+      // Pass 3: Remaining frames of scene 1
+      for (let f = 0; f < SCENES[0].frameCount; f += 1) {
+        if (f % 4 !== 0) queue.push({ sceneIndex: 0, frameIndex: f })
+      }
+      // Pass 4: Remaining frames of scenes 2-5
+      for (let s = 1; s < SCENES.length; s += 1) {
+        for (let f = 1; f < SCENES[s].frameCount; f += 1) {
+          queue.push({ sceneIndex: s, frameIndex: f })
+        }
+      }
+
+      let cursor = 0
+      const CONCURRENCY = 8
+      const pump = () => {
+        if (!active || cursor >= queue.length) return
+        const job = queue[cursor]
+        cursor += 1
+        const scene = SCENES[job.sceneIndex]
+        void loadImage(frameUrl(scene.folder, job.frameIndex))
+          .then((img) => {
+            if (!active) return
+            frameBank[job.sceneIndex][job.frameIndex] = img
+            if (Math.floor(displayTimeline) === job.sceneIndex || job.frameIndex === 0) {
+              needsRedraw = true
+            }
+          })
+          .catch(() => undefined)
+          .finally(() => {
+            if (active) pump()
+          })
+      }
+      for (let i = 0; i < CONCURRENCY; i += 1) pump()
     }
 
     const journey = document.querySelector('.world-journey')
     const showcase = document.querySelector('#world-showcase')
-    const cameraJourney = journey && showcase ? gsap.timeline({
-      scrollTrigger: {
-        trigger: journey,
-        start: 'top top',
-        endTrigger: showcase,
-        end: 'top top',
-        scrub: 0.65,
-        invalidateOnRefresh: true,
-      },
-    })
-      .to(camera.position, { x: 2.1, y: 0, z: -3, duration: 1, ease: 'none' })
-      .to(camera.position, { x: -2.1, y: 0, z: -25, duration: 1, ease: 'none' })
-      .to(camera.position, { x: 2.1, y: 0, z: -47, duration: 1, ease: 'none' })
-      .to(camera.position, { x: 0, y: 0, z: -69, duration: 1, ease: 'none' }) : null
+    const pathwaysSection = document.querySelector('.world-lower-surface')
 
-    const chapterReveals = [...document.querySelectorAll<HTMLElement>('.world-chapter-copy')].flatMap((copy, index) => {
-      const chapter = copy.closest('.world-chapter')
-      if (!chapter) return []
-      const entranceX = index === 1 ? -28 : 28
-      return [gsap.fromTo(copy,
-        { autoAlpha: 0, x: entranceX, y: 22 },
-        {
-          autoAlpha: 1,
-          x: 0,
-          y: 0,
-          ease: 'power2.out',
-          scrollTrigger: { trigger: chapter, start: 'top 78%', end: 'top 47%', scrub: 0.45 },
-        },
-      )]
-    })
+    const syncTimelineFromScroll = (progress: number) => {
+      const clampedProgress = Math.max(0, Math.min(1, progress))
+      targetTimeline = clampedProgress * SCENES.length
 
-    const visibleSections = new Map<Element, { index: number; ratio: number }>()
-    let activeMediaIndex = -1
-    const activateScene = (nextIndex: number) => {
-      if (nextIndex === activeMediaIndex) return
-      media[activeMediaIndex]?.video.pause()
-      if (media[activeMediaIndex]) {
-        try {
-          media[activeMediaIndex].video.currentTime = 0
-        } catch {
-          // The video may not have loaded metadata yet.
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${clampedProgress})`
+      }
+      if (railFillRef.current) {
+        railFillRef.current.style.transform = `scaleY(${clampedProgress})`
+      }
+
+      const nextSceneIdx = Math.min(SCENES.length - 1, Math.floor(targetTimeline))
+      if (nextSceneIdx !== lastActiveScene) {
+        lastActiveScene = nextSceneIdx
+        setActiveScene(nextSceneIdx)
+      }
+    }
+
+    const masterTrigger =
+      journey && showcase
+        ? ScrollTrigger.create({
+            trigger: journey,
+            start: 'top top',
+            endTrigger: showcase,
+            end: 'bottom bottom',
+            invalidateOnRefresh: true,
+            onUpdate: (self) => syncTimelineFromScroll(self.progress),
+            onRefresh: (self) => syncTimelineFromScroll(self.progress),
+          })
+        : null
+
+    // Adaptive 3-state navbar observer
+    const updateHeaderTheme = () => {
+      let nextTheme: HeaderTheme = 'hero'
+      if (pathwaysSection) {
+        const rect = pathwaysSection.getBoundingClientRect()
+        if (rect.top <= 88) {
+          nextTheme = 'light'
+        } else if (window.scrollY > 36) {
+          nextTheme = 'cinema'
+        }
+      } else if (window.scrollY > 36) {
+        nextTheme = 'cinema'
+      }
+      if (nextTheme !== lastHeaderTheme) {
+        lastHeaderTheme = nextTheme
+        onHeaderThemeChange(nextTheme)
+      }
+    }
+    updateHeaderTheme()
+
+    // Subtle GSAP reveal for alternating chapter copy blocks
+    const chapterReveals = prefersReducedMotion
+      ? []
+      : [...document.querySelectorAll<HTMLElement>('.world-chapter-copy')].flatMap((copy, index) => {
+          const chapter = copy.closest('.world-chapter')
+          if (!chapter) return []
+          const entranceX = index === 1 ? -24 : 24
+          return [
+            gsap.fromTo(
+              copy,
+              { autoAlpha: 0.15, x: entranceX, y: 26 },
+              {
+                autoAlpha: 1,
+                x: 0,
+                y: 0,
+                ease: 'power2.out',
+                scrollTrigger: {
+                  trigger: chapter,
+                  start: 'top 82%',
+                  end: 'top 38%',
+                  scrub: 0.45,
+                },
+              },
+            ),
+          ]
+        })
+
+    const lenis = prefersReducedMotion
+      ? null
+      : new Lenis({
+          autoRaf: false,
+          smoothWheel: true,
+          syncTouch: true,
+          lerp: 0.085,
+          wheelMultiplier: 0.95,
+        })
+    lenisRef.current = lenis
+
+    const onScroll = () => {
+      ScrollTrigger.update()
+      updateHeaderTheme()
+    }
+
+    if (lenis) {
+      lenis.on('scroll', onScroll)
+    } else {
+      window.addEventListener('scroll', updateHeaderTheme, { passive: true })
+    }
+
+    const tick = (time: number) => {
+      lenis?.raf(time * 1000)
+
+      if (prefersReducedMotion) {
+        displayTimeline = targetTimeline
+      } else {
+        const diff = targetTimeline - displayTimeline
+        if (Math.abs(diff) > 0.0004) {
+          displayTimeline += diff * 0.14
+          needsRedraw = true
+        } else if (displayTimeline !== targetTimeline) {
+          displayTimeline = targetTimeline
+          needsRedraw = true
         }
       }
-      activeMediaIndex = nextIndex
-      const next = media[nextIndex]
-      activeVideoRef.current = next?.video ?? null
-      if (!next) return
 
-      next.video.muted = !soundEnabledRef.current
-      void next.video.play().then(() => {
-        if (activeMediaIndex !== nextIndex) next.video.pause()
-      }).catch(() => {
-        // The still image remains visible if the browser blocks video playback.
-      })
+      if (needsRedraw || Math.abs(displayTimeline - lastDrawnTimeline) > 0.0003) {
+        renderScene(displayTimeline)
+        lastDrawnTimeline = displayTimeline
+        needsRedraw = false
+      }
     }
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        const index = sceneStops.findIndex(({ selector }) => document.querySelector(selector) === entry.target)
-        if (index < 0) return
-        if (entry.isIntersecting) visibleSections.set(entry.target, { index, ratio: entry.intersectionRatio })
-        else visibleSections.delete(entry.target)
-      })
-      const nextScene = [...visibleSections.values()].sort((a, b) => b.ratio - a.ratio)[0]?.index ?? -1
-      activateScene(nextScene)
-    }, { rootMargin: '10% 0px 10% 0px', threshold: [0.15, 0.3, 0.5, 0.7] })
-
-    sceneStops.forEach(({ selector }) => {
-      const section = document.querySelector(selector)
-      if (section) observer.observe(section)
-    })
-
-    const lenis = new Lenis({ autoRaf: false, smoothWheel: true, syncTouch: true, lerp: 0.085 })
-    lenis.on('scroll', ScrollTrigger.update)
-    const tick = (time: number) => {
-      lenis.raf(time * 1000)
-      render()
-    }
     gsap.ticker.add(tick)
     gsap.ticker.lagSmoothing(0)
-
     window.addEventListener('resize', resize)
     ScrollTrigger.refresh()
 
     return () => {
       active = false
-      observer.disconnect()
-      activeVideoRef.current = null
       window.removeEventListener('resize', resize)
-      cameraJourney?.scrollTrigger?.kill()
-      cameraJourney?.kill()
+      window.removeEventListener('scroll', updateHeaderTheme)
+      masterTrigger?.kill()
       chapterReveals.forEach((reveal) => {
         reveal.scrollTrigger?.kill()
         reveal.kill()
       })
-      lenis.off('scroll', ScrollTrigger.update)
-      lenis.destroy()
+      if (lenis) {
+        lenis.off('scroll', onScroll)
+        lenis.destroy()
+      }
+      lenisRef.current = null
       gsap.ticker.remove(tick)
-      media.forEach(({ video, videoTexture }) => {
-        video.pause()
-        video.removeAttribute('src')
-        video.load()
-        if (videoTexture) videoTexture.dispose()
-      })
-      scene.traverse((object) => {
-        if (object instanceof THREE.Mesh) {
-          object.geometry.dispose()
-          const materials = Array.isArray(object.material) ? object.material : [object.material]
-          materials.forEach((material) => {
-            if (material instanceof THREE.MeshBasicMaterial) material.map?.dispose()
-            material.dispose()
-          })
-        }
-      })
-      renderer.dispose()
     }
-  }, [])
+  }, [onHeaderThemeChange])
 
-  const toggleSound = () => {
-    const nextState = !soundEnabledRef.current
-    soundEnabledRef.current = nextState
-    if (activeVideoRef.current) activeVideoRef.current.muted = !nextState
-    setSoundEnabled(nextState)
+  const scrollToScene = (selector: string) => {
+    const target = document.querySelector<HTMLElement>(selector)
+    if (!target) return
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(target, { offset: 0, duration: 1.1 })
+    } else {
+      target.scrollIntoView({ behavior: 'smooth' })
+    }
   }
 
-  return <>
-    <div className="world-scene" aria-hidden="true"><canvas ref={canvasRef} /></div>
-    <button className="world-sound-toggle" type="button" aria-pressed={soundEnabled} onClick={toggleSound}>
-      <span aria-hidden="true">{soundEnabled ? '♫' : '♪'}</span> Sound {soundEnabled ? 'on' : 'off'}
-    </button>
-  </>
+  const currentScrim = SCENES[activeScene]?.scrim ?? 'right'
+
+  return (
+    <>
+      <div className="world-scene" aria-hidden="true">
+        <canvas ref={canvasRef} />
+        <div
+          className={`world-scrim world-scrim--right${currentScrim === 'right' ? ' is-active' : ''}`}
+        />
+        <div
+          className={`world-scrim world-scrim--left${currentScrim === 'left' ? ' is-active' : ''}`}
+        />
+        <div className="world-scrim-top" />
+        <div className="world-scrim-bottom" />
+      </div>
+
+      <aside
+        className={`chapter-rail${headerTheme === 'light' ? ' is-hidden' : ''}`}
+        aria-label="Story chapters"
+        aria-hidden={headerTheme === 'light'}
+      >
+        <div className="chapter-rail-track" aria-hidden="true">
+          <div className="chapter-rail-fill" ref={railFillRef} />
+        </div>
+        <div className="chapter-rail-items">
+          {SCENES.map((scene, index) => (
+            <button
+              key={scene.id}
+              type="button"
+              tabIndex={headerTheme === 'light' ? -1 : 0}
+              className={`chapter-rail-dot${activeScene === index ? ' is-active' : ''}`}
+              onClick={() => scrollToScene(scene.selector)}
+              aria-label={`Jump to ${scene.number} ${scene.label}`}
+              aria-current={activeScene === index ? 'step' : undefined}
+            >
+              <span className="chapter-rail-label">{scene.label}</span>
+              <span className="chapter-rail-pip" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      </aside>
+
+      <div className={`scroll-progress${headerTheme === 'light' ? ' is-hidden' : ''}`} aria-hidden="true">
+        <div className="scroll-progress-bar" ref={progressBarRef} />
+      </div>
+    </>
+  )
 }

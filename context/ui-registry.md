@@ -5,11 +5,11 @@ This registry names the frontend components to build and the intended responsibi
 | Component | Version | Responsibility | Status |
 | --- | --- | --- | --- |
 | `BrandLogo` | Shared | Show the transparent DEAFOP logo; maintain aspect ratio and useful alt text. | Implemented |
-| `SiteHeader` | Shared | Logo on left; persistent Life & Employability Skills link, More learning dropdown, responsive navigation, and learner entry action. | Implemented |
+| `SiteHeader` | Shared | Adaptive 3-state header (transparent hero → frosted cinema glass → frosted warm ivory on light sections); logo on left, navigation, course search, and learner entry action on right. | Implemented |
 | `AuthActions` | Shared | One Start learning action with a sign-in/create-account switch; no auth backend in current frontend scope. | Implemented as preview |
 | `OrientationHero` | V1 | Introduce Shule and embed the supplied YouTube orientation directly with native player controls. | Implemented; accessibility transcript/KSL review remains open |
-| `ImmersiveHero` | V2 | Photoreal full-screen entry and course scene story with alternating text panels and pathway invitation. | Implemented |
-| `WorldScene` | V2 | Three.js photoreal image planes; owns texture loading, scroll-camera choreography, and cleanup lifecycle. | Implemented |
+| `ImmersiveHero` | V2 | Photoreal full-screen entry and course scene story with alternating left/right text panels, directional scrims, and pathway invitation. | Implemented |
+| `WorldScene` | V2 | Fixed 2D `<canvas>` WebP frame-sequence cinema stage; owns progressive frame loading, Lenis + ScrollTrigger scrubbing, intentional scene transitions (including circular ball-iris wipe), chapter rail, and reduced-motion static fallback. | Implemented |
 | `PathwayExplorer` | Shared | Present the three learner pathways with clear actions. | Not started |
 | `PathwayCard` | Shared | Summarize one pathway and open its course listing. | Not started |
 | `CourseCatalogue` | Shared | List every verified course in a pathway with useful filters or grouping if needed. | Not started |

@@ -57,7 +57,7 @@ export const pathways: Pathway[] = [
     shortTitle: 'Vocational skills',
     description: 'Learn by making, practising, and turning useful skills into something real.',
     accent: 'green',
-    icon: '✳',
+    icon: '◈',
     courses: [
       {
         id: 'pastry-life-skills',
